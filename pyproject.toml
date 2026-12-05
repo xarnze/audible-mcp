@@ -1,0 +1,33 @@
+[project]
+name = "audible-mcp"
+version = "0.1.0"
+description = "Private Audible library and listening evidence over MCP"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "audible>=0.13.1,<0.14",
+    "mcp>=1.30,<2",
+    "pydantic-settings>=2.10,<3",
+    "uvicorn>=0.34,<1",
+    "tzdata>=2025.2",
+]
+
+[project.scripts]
+audible-mcp = "audible_mcp.cli:main"
+
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.14,<1"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

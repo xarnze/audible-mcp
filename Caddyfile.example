@@ -1,0 +1,5 @@
+audible.internal.example {
+	# Restrict this vhost to your private network or VPN at the network layer.
+	tls internal
+	reverse_proxy 127.0.0.1:8080
+}
