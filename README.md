@@ -118,6 +118,10 @@ Suggested instruction for the agent:
 
 Other clients use the same HTTPS `/mcp` URL and `Authorization: Bearer …` header. This is a private preconfigured token, not an OAuth discovery service.
 
+### Open WebUI
+
+In **Admin Settings → Integrations → Tools**, add a private **MCP Streamable HTTP** connection with **Bearer** auth. When both services share a container network, the URL can be `http://audible-mcp:8080/mcp`. In the connection’s **Function Name Filter List**, enter `!get_audible_recommendations,!get_capabilities` to keep diagnostic calls out of ordinary recommendation chats. Enable **Audible MCP** in the chat’s tools menu. Select no machine if a separately configured Terminal integration is unavailable; that can stop an Open WebUI chat before it reaches Audible.
+
 ## MCP tool reference
 
 Every tool advertises its input schema and returns a structured JSON object. List tools accept bounded `limit` (at most 50) and, where applicable, `offset`. Catalogue searches additionally use a 1-based upstream `page`. Dates are ISO `YYYY-MM-DD`; ASINs are ten alphanumeric characters in the configured marketplace. Output omits unknown book fields; nullable summary fields likewise mean unavailable. `detailed: true` adds descriptions, cover URLs, and other optional fields where supported. Upstream and imported text is untrusted content.
@@ -137,7 +141,7 @@ Every tool advertises its input schema and returns a structured JSON object. Lis
 | `get_recent_activity` | Meaningful membership, progress, completion and imported activity |
 | `get_book_listening_history` | Same history filtered by `asin` |
 | `get_listening_patterns` | Creator and genre counts, library series, completion, duration, inactivity and relistening clues |
-| `get_preference_evidence` | Compact examples, ratings, counterevidence and sample/coverage counts |
+| `get_preference_evidence` | Compact examples, ratings, counterevidence and sample/coverage counts; `effective_limit` reports the per-group cap |
 | `search_catalogue` | `filters`: title, author, narrator, keyword, category ID, series, genre, language, duration, release dates, minimum rating, Plus, and `exclude_library` |
 | `get_similar_books` | `asin` and optional Audible relationship such as `RawSimilarities` or `NextInSameSeries` |
 | `get_series` | `series_asin`, exact `series_name`, or a title’s `anchor_asin`; compares known ordered entries to cached library |

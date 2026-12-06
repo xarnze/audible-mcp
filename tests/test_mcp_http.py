@@ -10,6 +10,7 @@ from conftest import ASIN, AT, TOKEN
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+from audible_mcp.auth import OperationError
 from audible_mcp.server import create_app
 from audible_mcp.upstream import AudibleAPI
 
@@ -45,6 +46,7 @@ async def test_authenticated_http_sdk_tools_and_validation(settings, store, book
     store.apply_sync([book()], True, None, None, {}, AT)
     api = AudibleAPI(settings, store.bind_account)
     api.search = AsyncMock(return_value=[book("B000TEST02", title="Live Test")])
+    api.recommendations = AsyncMock(side_effect=OperationError("upstream_http_404"))
     async with http_server(create_app(settings, store, api, auto_sync=False)) as url:
         async with (
             httpx.AsyncClient(headers={"Authorization": f"Bearer {TOKEN}"}) as http,
@@ -67,6 +69,12 @@ async def test_authenticated_http_sdk_tools_and_validation(settings, store, book
                 "search_catalogue", {"filters": {"author": "Test Author"}}
             )
             assert result.structuredContent["items"][0]["title"] == "Live Test"
+            evidence = await session.call_tool("get_preference_evidence", {"limit": 15})
+            assert not evidence.isError and evidence.structuredContent["effective_limit"] == 8
+            native = await session.call_tool("get_audible_recommendations")
+            assert not native.isError and "error" not in native.structuredContent
+            assert native.structuredContent["next_tool"] == "discover_audiobooks"
+            assert native.structuredContent["upstream_error"] == "upstream_http_404"
             for name, args in (
                 ("get_library", {"limit": 0}),
                 ("discover_audiobooks", {"seed_asins": [ASIN] * 4}),
